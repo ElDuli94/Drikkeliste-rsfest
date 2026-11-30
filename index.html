@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drikkeliste julebord</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Drikkeliste">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg: #f4f5f2; --card: #ffffff; --ink: #17201b; --muted: #66706a; --line: #e2e5df;
+    --accent: #14532d; --accent-soft: #e3efe6; --warn: #9a5b00; --warn-soft: #fbf0dc;
+    --done: #8b958f; --chip: #eef0ec; --danger: #a32020;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101412; --card: #1a201c; --ink: #e9efe9; --muted: #9aa59e; --line: #2b332e;
+      --accent: #5cc285; --accent-soft: #1d3326; --warn: #f0b45a; --warn-soft: #3a2c15;
+      --done: #66706a; --chip: #252c27; --danger: #ff7b7b;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--bg);
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; border-bottom: 1px solid var(--line);
+  }
+  .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .progresstext { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px;
+    background: var(--chip); padding: 4px; border-radius: 12px; }
+  .tabs button { border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font-weight: 600; }
+  .tabs button[aria-selected="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .toolbar { display: flex; gap: 8px; margin-top: 10px; }
+  .toolbar button { border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: 6px 12px; font-size: 14px; }
+  .toolbar button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { padding: 8px 12px calc(env(safe-area-inset-bottom) + 40px); max-width: 640px; margin: 0 auto; }
+  section h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    margin: 22px 4px 8px; display: flex; justify-content: space-between; gap: 8px; }
+  section h2 span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .card { background: var(--card); border-radius: 14px; margin-bottom: 8px; border: 1px solid var(--line);
+    overflow: hidden; }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; min-height: 76px; }
+  .check { height: 100%; border: 0; background: transparent; display: grid; place-items: center; padding: 0; }
+  .check i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--muted); display: grid;
+    place-items: center; font-style: normal; color: transparent; font-weight: 700; }
+  .card.done .check i { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .info { padding: 10px 0; min-width: 0; }
+  .name { font-weight: 600; font-size: 16px; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .card.done .name { text-decoration: line-through; color: var(--done); }
+  .qty { text-align: right; padding: 10px 14px 10px 8px; border: 0; background: transparent; }
+  .qty .big { font-size: 26px; font-weight: 700; line-height: 1; }
+  .qty .unit { font-size: 15px; font-weight: 600; }
+  .qty .sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+  .card.done .qty .big, .card.done .qty .unit { color: var(--done); }
+  .flags { padding: 0 14px 10px 52px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+  .flag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); }
+  .flag.warn { background: var(--warn-soft); color: var(--warn); }
+  .flag.over { background: var(--accent-soft); color: var(--accent); }
+  .editor { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: none; }
+  .card.open .editor { display: block; }
+  .editor label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+  .editor label:first-child { margin-top: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line); background: var(--chip); border-radius: 10px;
+    padding: 8px 12px; min-width: 52px; font-weight: 600; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chips input { width: 84px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+    background: var(--card); }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--chip); font-size: 22px; font-weight: 600; }
+  .stepper output { min-width: 48px; text-align: center; font-size: 20px; font-weight: 700; }
+  .stepper input { width: 90px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+    background: var(--card); font-size: 17px; }
+  .linkbtn { border: 0; background: transparent; color: var(--accent); padding: 6px 0; font-size: 14px; font-weight: 600; }
+  .linkbtn.danger { color: var(--danger); }
+  .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .addform { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 4px 14px; }
+  .addform summary { padding: 12px 0; color: var(--accent); font-weight: 600; list-style: none; cursor: pointer; }
+  .addform summary::-webkit-details-marker { display: none; }
+  .addform .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 14px; }
+  .addform .grid .full { grid-column: 1 / -1; }
+  .addform input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--bg); }
+  .addform small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .addform button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 11px; font-weight: 600; }
+  .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 16px 30px; }
+  footer button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="titlerow">
+    <h1>Drikkeliste</h1>
+    <div class="progresstext" id="progresstext"></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="toolbar">
+    <button id="hideDone" aria-pressed="false">Skjul plukket</button>
+    <button id="collapseAll">Lukk alle</button>
+  </div>
+</header>
+<main id="main"></main>
+<footer>
+  Endringer lagres på telefonen.<br>
+  <button id="reset">Nullstill alt</button>
+</footer>
+
+<script>
+// ---------- Data ----------
+// target = antall stk vi trenger. pack = stk pr. pakning. Antall pakninger regnes ut automatisk (rundet opp).
+const DATA = {
+  cowi: {
+    name: "COWI",
+    stores: [
+      { id: "ringnes", name: "Ringnes Bryn", items: [
+        { id: "c-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 330, pack: 10 },
+        { id: "c-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 90, pack: 10 },
+        { id: "c-lite", name: "Schous Lite", type: "Lite", size: 0.33, target: 90, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
+        { id: "c-jul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.33, target: 90, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
+        { id: "c-brz-pm", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 96, pack: 24, unit: "fl" },
+        { id: "c-brz-lime", name: "Breezer Lime", type: "Breezer", size: 0.275, target: 96, pack: 24, unit: "fl" },
+        { id: "c-pepsimax", name: "Pepsi MAX", type: "Brus", size: 0.33, target: 30, pack: 10 },
+        { id: "c-solo", name: "Solo", type: "Brus", size: 0.33, target: 30, pack: 10 },
+        { id: "c-julebrus", name: "Hamar og Lillehammer Julebrus", type: "Julebrus", size: 0.33, target: 30, pack: 10, warn: "Kom i 6-pk i fjor – sjekk" },
+        { id: "c-farris", name: "Farris", type: "Vann", size: 0.33, target: 30, pack: 10, warn: "Kom i 6-pk i fjor – sjekk" }
+      ]},
+      { id: "vinmonopolet", name: "Vinmonopolet", items: [
+        { id: "c-alvarinho", name: "Mosaic Alvarinho 2025", type: "Hvitvin · varenr. 10760801", size: 0.75, target: 12, pack: 1, unit: "fl", note: "3 flasker pr. etasje" },
+        { id: "c-riesling", name: "Anselmann Riesling Trocken 2025", type: "Hvitvin · varenr. 501801", size: 0.75, target: 8, pack: 1, unit: "fl", note: "2 flasker pr. etasje" }
+      ]}
+    ]
+  },
+  arkitema: {
+    name: "Arkitema",
+    stores: [
+      { id: "ringnes", name: "Ringnes Bryn", items: [
+        { id: "a-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 42, pack: 30, packName: "brett" },
+        { id: "a-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 12, pack: 30, packName: "brett" },
+        { id: "a-blanc", name: "Kronenbourg 1664 Blanc", type: "Hveteøl", size: 0.33, target: 18, pack: 24 },
+        { id: "a-munkholm", name: "Munkholm Fatøl", type: "Alkoholfritt", size: 0.33, target: 12, pack: 24 },
+        { id: "a-lite", name: "Schous Lite", type: "Lite", size: 0.5, target: 12, pack: 24 },
+        { id: "a-pils", name: "Frydenlund Pilsner", type: "Pilsner", size: 0.33, target: 18, pack: 24, warn: "Pakning ikke bekreftet" },
+        { id: "a-fjul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 12, pack: 24 },
+        { id: "a-tjul", name: "Tuborg Juleøl", type: "Juleøl", size: 0.5, target: 12, pack: 24 },
+        { id: "a-somersby", name: "Somersby Apple Lite Cider", type: "Cider", size: 0.5, target: 12, pack: 24 },
+        { id: "a-breezer", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 12, pack: 24, unit: "fl" },
+        { id: "a-julebrus", name: "Hamar og Lillehammer Julebrus", type: "Julebrus", size: 0.33, target: 18, pack: 24 },
+        { id: "a-julebrus-lett", name: "Hamar og Lillehammer Julebrus Lett", type: "Julebrus", size: 0.33, target: 12, pack: 24, warn: "Pakning ikke bekreftet" },
+        { id: "a-solo", name: "Solo", type: "Brus", size: 0.33, target: 6, pack: 30, packName: "brett" },
+        { id: "a-pepsimax", name: "Pepsi MAX", type: "Brus", size: 0.33, target: 6, pack: 30, packName: "brett" },
+        { id: "a-pepsi", name: "Pepsi", type: "Brus", size: 0.33, target: 6, pack: 24, warn: "Pakning ikke bekreftet" },
+        { id: "a-7up", name: "7UP", type: "Brus", size: 0.33, target: 6, pack: 24, warn: "Pakning ikke bekreftet" },
+        { id: "a-farris", name: "Farris", type: "Vann", size: 0.33, target: 12, pack: 24 },
+        { id: "a-bris", name: "Farris Bris Sitron & Sitrongress", type: "Vann", size: 0.33, target: 12, pack: 24 }
+      ]},
+      { id: "vinmonopolet", name: "Vinmonopolet", items: [
+        { id: "a-alvarinho", name: "Mosaic Alvarinho", type: "Hvitvin", size: 0.75, target: 4, pack: 1, unit: "fl", note: "Samme som i fjor" },
+        { id: "a-prosecco", name: "Giol Prosecco Spumante Brut", type: "Prosecco", size: 0.75, target: 6, pack: 1, unit: "fl", note: "Samme som i fjor" },
+        { id: "a-glogg", name: "Blossa Sterkvinsgløgg", type: "Gløgg", size: 0.75, target: 5, pack: 1, unit: "fl", note: "Samme som i fjor" }
+      ]}
+    ]
+  }
+};
+const PACK_OPTIONS = [1, 6, 10, 12, 20, 24, 30];
+const KEY = "drikkeliste-v1";
+
+// ---------- State ----------
+function loadState() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items) return s; } catch (e) {}
+  return { tab: "cowi", hideDone: false, items: {}, custom: { cowi: [], arkitema: [] } };
+}
+let state = loadState();
+state.custom = state.custom || { cowi: [], arkitema: [] };
+const open = new Set();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function st(id) { return state.items[id] || (state.items[id] = {}); }
+function allItems(tab) {
+  return DATA[tab].stores.map(s => ({
+    ...s, items: s.items.concat((state.custom[tab] || []).filter(c => c.store === s.id))
+  }));
+}
+function calc(item) {
+  const s = state.items[item.id] || {};
+  const pack = s.pack || item.pack;
+  const target = s.target != null ? s.target : item.target;
+  const auto = Math.ceil(target / pack);
+  const packs = s.packs != null ? s.packs : auto;
+  return { pack, target, packs, auto, total: packs * pack, done: !!s.done, manual: s.packs != null };
+}
+function packLabel(item, pack) {
+  if (pack === 1) return item.unit === "fl" ? "flasker" : "stk";
+  if (item.packName && pack === item.pack) return item.packName;
+  return pack + "-pk";
+}
+function fmt(n) { return n.toLocaleString("nb-NO"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---------- Render ----------
+const main = document.getElementById("main");
+function render() {
+  const tab = state.tab;
+  document.getElementById("tabs").innerHTML = Object.keys(DATA).map(k => {
+    const items = allItems(k).flatMap(s => s.items);
+    const done = items.filter(i => calc(i).done).length;
+    return `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${DATA[k].name} <span style="font-weight:400;color:var(--muted)">${done}/${items.length}</span></button>`;
+  }).join("");
+  document.getElementById("hideDone").setAttribute("aria-pressed", state.hideDone);
+
+  const stores = allItems(tab);
+  const all = stores.flatMap(s => s.items);
+  const doneCount = all.filter(i => calc(i).done).length;
+  document.getElementById("progresstext").textContent = `${doneCount} av ${all.length} plukket`;
+  document.getElementById("bar").style.width = (all.length ? doneCount / all.length * 100 : 0) + "%";
+
+  main.innerHTML = stores.map(store => {
+    const c = store.items.map(calc);
+    const stk = c.reduce((a, x) => a + x.total, 0);
+    const packs = c.reduce((a, x) => a + x.packs, 0);
+    const done = c.filter(x => x.done).length;
+    let list = store.items.filter(i => !(state.hideDone && calc(i).done));
+    // ikke-plukket først
+    list.sort((a, b) => calc(a).done - calc(b).done);
+    const cards = list.map(card).join("") || `<div class="empty">Alt er plukket her 🎉</div>`;
+    return `<section>
+      <h2>${esc(store.name)} <span>${done}/${store.items.length} · ${fmt(packs)} pakn. · ${fmt(stk)} stk</span></h2>
+      ${cards}
+      ${addForm(store.id)}
+    </section>`;
+  }).join("");
+}
+
+function card(item) {
+  const c = calc(item);
+  const unit = packLabel(item, c.pack);
+  const stkWord = item.unit === "fl" ? "fl" : "stk";
+  const diff = c.total - c.target;
+  const flags = [];
+  if (item.warn) flags.push(`<span class="flag warn">⚠︎ ${esc(item.warn)}</span>`);
+  if (diff > 0 && c.pack > 1) flags.push(`<span class="flag over">+${diff} over behov (${c.target})</span>`);
+  if (diff < 0) flags.push(`<span class="flag warn">${diff} under behov (${c.target})</span>`);
+  if (c.manual) flags.push(`<span class="flag">Antall endret manuelt</span>`);
+  const brett = (c.pack === 10 && c.packs % 3 === 0 && c.packs > 0) ? ` · ${c.packs / 3} brett` : "";
+  const isCustom = item.id.startsWith("x-");
+  const chips = PACK_OPTIONS.map(p =>
+    `<button data-act="pack" data-id="${item.id}" data-v="${p}" aria-pressed="${p === c.pack}">${p === 1 ? "Enkelt" : p}</button>`).join("");
+  const custom = PACK_OPTIONS.includes(c.pack) ? "" : c.pack;
+  return `<div class="card ${c.done ? "done" : ""} ${open.has(item.id) ? "open" : ""}" data-id="${item.id}">
+    <div class="row">
+      <button class="check" data-act="done" data-id="${item.id}" aria-label="Marker som plukket"><i>✓</i></button>
+      <div class="info" data-act="toggle" data-id="${item.id}">
+        <div class="name">${esc(item.name)}</div>
+        <div class="meta">${String(item.size).replace(".", ",")} l · ${esc(item.type || "")}</div>
+      </div>
+      <button class="qty" data-act="toggle" data-id="${item.id}" aria-label="Endre pakning">
+        <div><span class="big">${c.packs}</span> <span class="unit">${esc(unit)}</span></div>
+        <div class="sub">= ${fmt(c.total)} ${stkWord}${brett}</div>
+      </button>
+    </div>
+    ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
+    <div class="editor">
+      <label>Hvor mange stk er det i pakningen?</label>
+      <div class="chips">${chips}
+        <input type="number" inputmode="numeric" min="1" placeholder="Annet" value="${custom}" data-act="packcustom" data-id="${item.id}">
+      </div>
+      <label>Antall pakninger å plukke</label>
+      <div class="stepper">
+        <button data-act="minus" data-id="${item.id}" aria-label="En mindre">−</button>
+        <output>${c.packs}</output>
+        <button data-act="plus" data-id="${item.id}" aria-label="En mer">+</button>
+        ${c.manual ? `<button class="linkbtn" data-act="auto" data-id="${item.id}">Regn ut på nytt</button>` : ""}
+      </div>
+      <label>Behov (${stkWord}) – brukes til å regne ut antall pakninger</label>
+      <div class="stepper">
+        <input type="number" inputmode="numeric" min="0" value="${c.target}" data-act="target" data-id="${item.id}">
+      </div>
+      ${item.note ? `<div class="note">${esc(item.note)}</div>` : ""}
+      ${isCustom ? `<button class="linkbtn danger" data-act="delete" data-id="${item.id}">Slett vare</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function addForm(storeId) {
+  return `<details class="addform"><summary>+ Legg til vare</summary>
+    <form class="grid" data-store="${storeId}">
+      <div class="full"><small>Navn</small><input name="name" required placeholder="F.eks. Ringnes Pilsner"></div>
+      <div><small>Størrelse (l)</small><input name="size" inputmode="decimal" value="0,33"></div>
+      <div><small>Type</small><input name="type" placeholder="Pilsner, brus …"></div>
+      <div><small>Behov (stk)</small><input name="target" type="number" inputmode="numeric" min="1" required></div>
+      <div><small>Stk pr. pakning</small><input name="pack" type="number" inputmode="numeric" min="1" value="10" required></div>
+      <button class="full" type="submit">Legg til</button>
+    </form></details>`;
+}
+
+// ---------- Events ----------
+function findItem(id) {
+  for (const k of Object.keys(DATA)) for (const s of allItems(k)) for (const i of s.items) if (i.id === id) return i;
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  state.tab = b.dataset.tab; save(); render(); window.scrollTo(0, 0);
+});
+document.getElementById("hideDone").onclick = () => { state.hideDone = !state.hideDone; save(); render(); };
+document.getElementById("collapseAll").onclick = () => { open.clear(); render(); };
+document.getElementById("reset").onclick = () => {
+  if (confirm("Nullstille alt? Plukkede varer, endrede pakninger og egne varer slettes.")) {
+    state = { tab: state.tab, hideDone: false, items: {}, custom: { cowi: [], arkitema: [] } }; open.clear(); save(); render();
+  }
+};
+main.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.tagName === "INPUT") return;
+  const id = el.dataset.id, item = findItem(id), s = st(id), c = item && calc(item);
+  switch (el.dataset.act) {
+    case "done": s.done = !s.done; if (s.done) open.delete(id); if (navigator.vibrate) navigator.vibrate(10); break;
+    case "toggle": open.has(id) ? open.delete(id) : open.add(id); break;
+    case "pack": s.pack = +el.dataset.v; delete s.packs; break;
+    case "minus": s.packs = Math.max(0, c.packs - 1); break;
+    case "plus": s.packs = c.packs + 1; break;
+    case "auto": delete s.packs; break;
+    case "delete":
+      if (!confirm("Slette denne varen?")) return;
+      state.custom[state.tab] = state.custom[state.tab].filter(x => x.id !== id); delete state.items[id]; break;
+    default: return;
+  }
+  save(); render();
+});
+main.addEventListener("change", e => {
+  const el = e.target; const id = el.dataset.id; if (!id) return;
+  const s = st(id), v = parseInt(el.value, 10);
+  if (el.dataset.act === "packcustom" && v > 0) { s.pack = v; delete s.packs; }
+  if (el.dataset.act === "target" && v >= 0) { s.target = v; delete s.packs; }
+  save(); render();
+});
+main.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, d = new FormData(f);
+  const item = {
+    id: "x-" + Date.now().toString(36), store: f.dataset.store,
+    name: d.get("name").trim(), type: d.get("type").trim(),
+    size: parseFloat(String(d.get("size")).replace(",", ".")) || 0.33,
+    target: parseInt(d.get("target"), 10) || 1, pack: parseInt(d.get("pack"), 10) || 1
+  };
+  state.custom[state.tab].push(item); save(); render();
+});
+
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
