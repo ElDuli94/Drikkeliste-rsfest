@@ -131,10 +131,11 @@ const DATA = {
       { id: "ringnes", name: "Ringnes Bryn", items: [
         { id: "c-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 330, pack: 10 },
         { id: "c-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 90, pack: 10 },
-        { id: "c-lite", name: "Schous Lite", type: "Lite", size: 0.33, target: 90, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
+        { id: "c-lite", name: "Schous Lite", type: "Lite", size: 0.33, target: 180, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
         { id: "c-jul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.33, target: 90, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
         { id: "c-brz-pm", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 96, pack: 24, unit: "fl" },
-        { id: "c-brz-lime", name: "Breezer Lime", type: "Breezer", size: 0.275, target: 96, pack: 24, unit: "fl" },
+        { id: "c-somersby-pear", name: "Somersby Pear Lite", type: "Cider", size: 0.5, target: 48, pack: 6, note: "Kom som kartong 4 × 6-pk i fjor (0,5 l)" },
+        { id: "c-radler-mango", name: "Munkholm Radler Mango & Pasjonsfrukt", type: "Alkoholfri", size: 0.33, target: 30, pack: 6, note: "Kom som kartong 4 × 6-pk i fjor. Kan du ikke ta løse 6-pk: 1 kartong = 24, 2 = 48" },
         { id: "c-pepsimax", name: "Pepsi MAX", type: "Brus", size: 0.33, target: 30, pack: 10 },
         { id: "c-solo", name: "Solo", type: "Brus", size: 0.33, target: 30, pack: 10 },
         { id: "c-julebrus", name: "Hamar og Lillehammer Julebrus", type: "Julebrus", size: 0.33, target: 30, pack: 10, warn: "Kom i 6-pk i fjor – sjekk" },
@@ -250,7 +251,8 @@ function card(item) {
   if (diff > 0 && c.pack > 1) flags.push(`<span class="flag over">+${diff} over behov (${c.target})</span>`);
   if (diff < 0) flags.push(`<span class="flag warn">${diff} under behov (${c.target})</span>`);
   if (c.manual) flags.push(`<span class="flag">Antall endret manuelt</span>`);
-  const brett = (c.pack === 10 && c.packs % 3 === 0 && c.packs > 0) ? ` · ${c.packs / 3} brett` : "";
+  const brett = (c.pack === 10 && c.packs % 3 === 0 && c.packs > 0) ? ` · ${c.packs / 3} brett`
+    : (c.pack === 6 && c.packs % 4 === 0 && c.packs > 0) ? ` · ${c.packs / 4} kartong` : "";
   const isCustom = item.id.startsWith("x-");
   const chips = PACK_OPTIONS.map(p =>
     `<button data-act="pack" data-id="${item.id}" data-v="${p}" aria-pressed="${p === c.pack}">${p === 1 ? "Enkelt" : p}</button>`).join("");
