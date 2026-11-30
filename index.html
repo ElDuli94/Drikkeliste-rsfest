@@ -36,9 +36,9 @@
   .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
   .progresstext { font-size: 14px; color: var(--muted); white-space: nowrap; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px;
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 10px;
     background: var(--chip); padding: 4px; border-radius: 12px; }
-  .tabs button { border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font-weight: 600; }
+  .tabs button { border: 0; background: transparent; padding: 9px 4px; border-radius: 9px; font-weight: 600; font-size: 15px; white-space: nowrap; }
   .tabs button[aria-selected="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 10px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
@@ -98,6 +98,16 @@
   .addform small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
   .addform button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 11px; font-weight: 600; }
   .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 14px; }
+  .calc { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 16px; }
+  .calc label { display: block; font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
+  .calc label:first-child { margin-top: 0; }
+  .calc input.big { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    font-size: 24px; font-weight: 700; background: var(--bg); }
+  .result { margin-top: 18px; padding: 16px; border-radius: 12px; background: var(--accent-soft); text-align: center; }
+  .result .big { font-size: 44px; font-weight: 800; line-height: 1.05; color: var(--accent); }
+  .result .lbl { font-size: 16px; font-weight: 600; }
+  .result .sub { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 12px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 16px 30px; }
   footer button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; margin-top: 8px; }
 </style>
@@ -182,6 +192,7 @@ function loadState() {
 }
 let state = loadState();
 state.custom = state.custom || { cowi: [], arkitema: [] };
+state.calc = state.calc || { need: "", pack: 10, per: "" };
 const open = new Set();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -215,8 +226,13 @@ function render() {
     const items = allItems(k).flatMap(s => s.items);
     const done = items.filter(i => calc(i).done).length;
     return `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${DATA[k].name} <span style="font-weight:400;color:var(--muted)">${done}/${items.length}</span></button>`;
-  }).join("");
+  }).join("") + `<button role="tab" data-tab="kalk" aria-selected="${tab === "kalk"}">Kalkulator</button>`;
   document.getElementById("hideDone").setAttribute("aria-pressed", state.hideDone);
+  const isCalc = tab === "kalk";
+  document.querySelector(".toolbar").style.display = isCalc ? "none" : "";
+  document.querySelector(".bar").style.display = isCalc ? "none" : "";
+  document.getElementById("progresstext").style.display = isCalc ? "none" : "";
+  if (isCalc) { renderCalc(); return; }
 
   const stores = allItems(tab);
   const all = stores.flatMap(s => s.items);
@@ -239,6 +255,40 @@ function render() {
       ${addForm(store.id)}
     </section>`;
   }).join("");
+}
+
+// ---------- Kalkulator ----------
+function renderCalc() {
+  const c = state.calc;
+  const chips = [6, 10, 12, 24, 30].map(p =>
+    `<button data-calcpack="${p}" aria-pressed="${+c.pack === p}">${p}</button>`).join("");
+  main.innerHTML = `<div class="calc">
+    <label for="cNeed">Hvor mange enheter trenger du?</label>
+    <input class="big" id="cNeed" type="number" inputmode="numeric" min="0" placeholder="F.eks. 100" value="${esc(c.need)}">
+    <label for="cPack">Hvor mange enheter er det i én pakke?</label>
+    <div class="chips" style="margin-bottom:8px">${chips}</div>
+    <input class="big" id="cPack" type="number" inputmode="numeric" min="1" value="${esc(c.pack)}">
+    <label for="cPer">Pakker pr. brett/kartong (valgfritt)</label>
+    <input class="big" id="cPer" type="number" inputmode="numeric" min="1" placeholder="F.eks. 3 for brett med 10-pk" value="${esc(c.per)}">
+    <div class="result" id="cResult"></div>
+    <div class="hint">Antall pakker rundes alltid opp, så du får minst så mange enheter som du trenger.</div>
+  </div>`;
+  updateCalc();
+}
+function updateCalc() {
+  const c = state.calc, out = document.getElementById("cResult"); if (!out) return;
+  const need = parseInt(c.need, 10), pack = parseInt(c.pack, 10), per = parseInt(c.per, 10);
+  if (!(need > 0) || !(pack > 0)) { out.innerHTML = `<div class="sub">Fyll inn antall enheter og pakkestørrelse</div>`; return; }
+  const packs = Math.ceil(need / pack), total = packs * pack, over = total - need;
+  let extra = "";
+  if (per > 0) {
+    const units = Math.ceil(packs / per), uTotal = units * per * pack;
+    extra = `<div class="sub">I hele brett/kartonger: <b>${units}</b> à ${per} × ${pack} = ${fmt(uTotal)} enheter` +
+      (uTotal > need ? ` (+${fmt(uTotal - need)})` : "") + `</div>`;
+  }
+  out.innerHTML = `<div class="big">${fmt(packs)}</div>
+    <div class="lbl">pakker à ${pack}</div>
+    <div class="sub">= ${fmt(total)} enheter${over > 0 ? ` · ${fmt(over)} mer enn du trenger` : " · går akkurat opp"}</div>${extra}`;
 }
 
 function card(item) {
@@ -319,7 +369,15 @@ document.getElementById("reset").onclick = () => {
     state = { tab: state.tab, hideDone: false, items: {}, custom: { cowi: [], arkitema: [] } }; open.clear(); save(); render();
   }
 };
+main.addEventListener("input", e => {
+  const map = { cNeed: "need", cPack: "pack", cPer: "per" }, k = map[e.target.id];
+  if (!k) return;
+  state.calc[k] = e.target.value; save(); updateCalc();
+  if (k === "pack") document.querySelectorAll("[data-calcpack]").forEach(b => b.setAttribute("aria-pressed", b.dataset.calcpack === e.target.value));
+});
 main.addEventListener("click", e => {
+  const cp = e.target.closest("[data-calcpack]");
+  if (cp) { state.calc.pack = cp.dataset.calcpack; save(); renderCalc(); return; }
   const el = e.target.closest("[data-act]"); if (!el || el.tagName === "INPUT") return;
   const id = el.dataset.id, item = findItem(id), s = st(id), c = item && calc(item);
   switch (el.dataset.act) {
