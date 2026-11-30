@@ -150,24 +150,18 @@ const DATA = {
     name: "Arkitema",
     stores: [
       { id: "ringnes", name: "Ringnes Bryn", items: [
-        { id: "a-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 42, pack: 30, packName: "brett" },
-        { id: "a-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 12, pack: 30, packName: "brett" },
-        { id: "a-blanc", name: "Kronenbourg 1664 Blanc", type: "Hveteøl", size: 0.33, target: 18, pack: 24 },
-        { id: "a-munkholm", name: "Munkholm Fatøl", type: "Alkoholfritt", size: 0.33, target: 12, pack: 24 },
-        { id: "a-lite", name: "Schous Lite", type: "Lite", size: 0.5, target: 12, pack: 24 },
-        { id: "a-pils", name: "Frydenlund Pilsner", type: "Pilsner", size: 0.33, target: 18, pack: 24, warn: "Pakning ikke bekreftet" },
-        { id: "a-fjul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 12, pack: 24 },
-        { id: "a-tjul", name: "Tuborg Juleøl", type: "Juleøl", size: 0.5, target: 12, pack: 24 },
-        { id: "a-somersby", name: "Somersby Apple Lite Cider", type: "Cider", size: 0.5, target: 12, pack: 24 },
-        { id: "a-breezer", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 12, pack: 24, unit: "fl" },
+        { id: "a-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 54, pack: 30, packName: "brett", note: "42 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
+        { id: "a-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 24, pack: 30, packName: "brett", note: "12 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
+        { id: "a-lite", name: "Schous Lite", type: "Lite", size: 0.5, target: 24, pack: 24, note: "12 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
+        { id: "a-fjul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 24, pack: 24, note: "12 i fjor + 12 fra Tuborg Juleøl" },
+        { id: "a-breezer", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 24, pack: 24, unit: "fl", note: "12 i fjor + 12 fra Somersby" },
         { id: "a-julebrus", name: "Hamar og Lillehammer Julebrus", type: "Julebrus", size: 0.33, target: 18, pack: 24 },
         { id: "a-julebrus-lett", name: "Hamar og Lillehammer Julebrus Lett", type: "Julebrus", size: 0.33, target: 12, pack: 24, warn: "Pakning ikke bekreftet" },
         { id: "a-solo", name: "Solo", type: "Brus", size: 0.33, target: 6, pack: 30, packName: "brett" },
-        { id: "a-pepsimax", name: "Pepsi MAX", type: "Brus", size: 0.33, target: 6, pack: 30, packName: "brett" },
+        { id: "a-pepsimax", name: "Pepsi MAX", type: "Brus", size: 0.33, target: 18, pack: 30, packName: "brett", note: "6 i fjor + 12 fra Munkholm" },
         { id: "a-pepsi", name: "Pepsi", type: "Brus", size: 0.33, target: 6, pack: 24, warn: "Pakning ikke bekreftet" },
         { id: "a-7up", name: "7UP", type: "Brus", size: 0.33, target: 6, pack: 24, warn: "Pakning ikke bekreftet" },
-        { id: "a-farris", name: "Farris", type: "Vann", size: 0.33, target: 12, pack: 24 },
-        { id: "a-bris", name: "Farris Bris Sitron & Sitrongress", type: "Vann", size: 0.33, target: 12, pack: 24 }
+        { id: "a-farris", name: "Farris", type: "Vann", size: 0.33, target: 24, pack: 24, note: "12 i fjor + 12 fra Farris Bris" }
       ]},
       { id: "vinmonopolet", name: "Vinmonopolet", items: [
         { id: "a-alvarinho", name: "Mosaic Alvarinho", type: "Hvitvin", size: 0.75, target: 4, pack: 1, unit: "fl", note: "Samme som i fjor" },
