@@ -1,5 +1,5 @@
 // Nettverk først, cache som reserve – så appen virker også uten dekning i butikken.
-const CACHE = "drikkeliste-v7";
+const CACHE = "drikkeliste-v8";
 const FILES = ["./", "index.html", "manifest.json", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

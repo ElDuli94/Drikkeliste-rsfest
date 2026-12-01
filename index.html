@@ -140,9 +140,9 @@ const DATA = {
     stores: [
       { id: "ringnes", name: "Ringnes Bryn", items: [
         { id: "c-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 330, pack: 10 },
-        { id: "c-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 90, pack: 10 },
+        { id: "c-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.5, target: 72, pack: 6, note: "0,5 l i 6-pk, 4 × 6-pk pr. brett. 3 brett = 72 stk" },
         { id: "c-lite", name: "Schous Lite", type: "Lite", size: 0.33, target: 180, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
-        { id: "c-jul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.33, target: 90, pack: 10, warn: "Kom i 0,5 l 6-pk i fjor – sjekk" },
+        { id: "c-jul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 72, pack: 6, note: "0,5 l i 6-pk, 4 × 6-pk pr. brett. 3 brett = 72 stk" },
         { id: "c-brz-pm", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 96, pack: 24, unit: "fl" },
         { id: "c-somersby-pear", name: "Somersby Pear Lite", type: "Cider", size: 0.5, target: 48, pack: 6, note: "Kom som kartong 4 × 6-pk i fjor (0,5 l)" },
         { id: "c-radler-mango", name: "Munkholm Radler Mango & Pasjonsfrukt", type: "Alkoholfri", size: 0.33, target: 30, pack: 6, note: "Kom som kartong 4 × 6-pk i fjor. Kan du ikke ta løse 6-pk: 1 kartong = 24, 2 = 48" },
@@ -163,9 +163,9 @@ const DATA = {
     stores: [
       { id: "ringnes", name: "Ringnes Bryn", items: [
         { id: "a-fatol", name: "Frydenlund Fatøl", type: "Pilsner", size: 0.33, target: 54, pack: 30, packName: "brett", note: "42 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
-        { id: "a-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.33, target: 24, pack: 30, packName: "brett", note: "12 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
+        { id: "a-ipa", name: "Frydenlund Juicy IPA", type: "IPA", size: 0.5, target: 24, pack: 24, packName: "brett", note: "0,5 l, brett med 4 × 6-pk. 12 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
         { id: "a-lite", name: "Schous Lite", type: "Lite", size: 0.5, target: 24, pack: 24, note: "12 i fjor + 12 fra 1664 Blanc/Frydenlund Pilsner" },
-        { id: "a-fjul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 24, pack: 24, note: "12 i fjor + 12 fra Tuborg Juleøl" },
+        { id: "a-fjul", name: "Frydenlund Juleøl", type: "Juleøl", size: 0.5, target: 24, pack: 24, packName: "brett", note: "0,5 l, brett med 4 × 6-pk. 12 i fjor + 12 fra Tuborg Juleøl" },
         { id: "a-breezer", name: "Breezer Passionfruit & Mango", type: "Breezer", size: 0.275, target: 12, pack: 24, unit: "fl", note: "12 i fjor" },
         { id: "a-somersby", name: "Somersby Apple Lite Cider", type: "Cider", size: 0.5, target: 12, pack: 24, note: "12 i Arkitemas oversikt, rundet opp til 1 kartong (4 × 6-pk)" },
         { id: "a-julebrus", name: "Hamar og Lillehammer Julebrus", type: "Julebrus", size: 0.33, target: 18, pack: 24 },
@@ -304,7 +304,7 @@ function card(item) {
   if (diff < 0) flags.push(`<span class="flag warn">${diff} under behov (${c.target})</span>`);
   if (c.manual) flags.push(`<span class="flag">Antall endret manuelt</span>`);
   const brett = (c.pack === 10 && c.packs % 3 === 0 && c.packs > 0) ? ` · ${c.packs / 3} brett`
-    : (c.pack === 6 && c.packs % 4 === 0 && c.packs > 0) ? ` · ${c.packs / 4} kartong` : "";
+    : (c.pack === 6 && c.packs % 4 === 0 && c.packs > 0) ? ` · ${c.packs / 4} brett` : "";
   const isCustom = item.id.startsWith("x-");
   const chips = PACK_OPTIONS.map(p =>
     `<button data-act="pack" data-id="${item.id}" data-v="${p}" aria-pressed="${p === c.pack}">${p === 1 ? "Enkelt" : p}</button>`).join("");
