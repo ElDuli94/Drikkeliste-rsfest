@@ -127,7 +127,8 @@
 </header>
 <main id="main"></main>
 <footer>
-  Endringer lagres på telefonen.<br>
+  Endringer lagres på telefonen. Versjon 1. des. 11:15<br>
+  <button id="update">Hent siste versjon</button>
   <button id="reset">Nullstill alt</button>
 </footer>
 
@@ -416,7 +417,17 @@ main.addEventListener("submit", e => {
 });
 
 render();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+}
+// Hent siste versjon: tøm cache (ikke det du har plukket) og last inn på nytt
+document.getElementById("update").onclick = async () => {
+  try {
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+  } catch (e) {}
+  location.replace(location.pathname + "?v=" + Date.now());
+};
 </script>
 </body>
 </html>
